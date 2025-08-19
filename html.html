@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Tesoro del Saber: Con Puntos</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;700&display=swap');
+
+        :root {
+            --color-cielo: #87CEEB;
+            --color-pasto: #77dd77;
+            --color-tierra: #cd853f;
+            --color-rojo: #ff6961;
+            --color-amarillo: #ffc22b;
+            --color-azul: #6a5acd;
+            --color-morado: #a872ff;
+        }
+
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background: linear-gradient(to bottom, var(--color-cielo), var(--color-pasto));
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .contenedor-juego {
+            background-color: var(--color-morado);
+            border: 10px solid var(--color-azul);
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            width: 90%;
+            max-width: 800px;
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-around;
+        }
+
+        h1 {
+            color: var(--color-amarillo);
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .pregunta {
+            font-size: 1.5em;
+            margin: 20px 0;
+            color: white;
+            font-weight: 700;
+        }
+
+        .palabra-oculta {
+            font-size: 2em;
+            letter-spacing: 15px;
+            margin: 20px 0;
+            color: var(--color-amarillo);
+            font-weight: 700;
+        }
+
+        .contenedor-botones {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 20px;
+        }
+
+        .boton-letra {
+            background-color: var(--color-azul);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 15px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.2s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        .boton-letra:hover:not(:disabled) {
+            background-color: var(--color-pasto);
+            transform: scale(1.1);
+        }
+
+        .boton-letra:disabled {
+            background-color: #555;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .estado-juego {
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .iconos-juego {
+            font-size: 2.5em;
+            transition: transform 0.5s;
+        }
+
+        .vidas {
+            font-size: 1.5em;
+            color: var(--color-rojo);
+            font-weight: bold;
+        }
+        
+        #puntuacion {
+            font-size: 1.5em;
+            color: var(--color-amarillo);
+            font-weight: bold;
+        }
+
+        #mensaje {
+            font-size: 2em;
+            font-weight: bold;
+            color: var(--color-amarillo);
+            margin-top: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        #reiniciar {
+            background-color: var(--color-rojo);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 15px 30px;
+            font-size: 1.5em;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s;
+            display: none;
+        }
+
+        #reiniciar:hover {
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="contenedor-juego">
+        <h1>El Tesoro del Saber 💎</h1>
+        <p class="pregunta" id="pregunta"></p>
+        <div class="palabra-oculta" id="palabra-oculta"></div>
+        
+        <div class="estado-juego">
+            <span id="progreso-monstruo" class="iconos-juego"></span>
+            <span class="vidas" id="vidas">Vidas restantes: </span>
+        </div>
+        
+        <div id="puntuacion">Puntos: 0</div>
+        
+        <div class="contenedor-botones" id="contenedor-botones"></div>
+        <div id="mensaje"></div>
+        <button id="reiniciar">Jugar de Nuevo</button>
+    </div>
+
+    <script>
+        const preguntasYRespuestas = [
+            { pregunta: "¿Qué componente enruta tokens a los expertos en MoE?", respuesta: "ROUTER" },
+            { pregunta: "¿Cómo se llama la propiedad de activar solo algunos expertos?", respuesta: "DISPERSION" },
+            { pregunta: "Un experto en MoE es una red neuronal pequeña que se...", respuesta: "ESPECIALIZA" },
+            { pregunta: "¿Qué le permite a un MoE tener muchos parámetros sin ser lento?", respuesta: "EFICIENCIA" },
+            { pregunta: "¿Un experto es una persona o un componente del modelo?", respuesta: "COMPONENTE" },
+            { pregunta: "¿Qué problema ocurre si el router no es entrenado bien?", respuesta: "DESEQUILIBRIO" },
+            { pregunta: "¿Qué componente de un MoE es similar a una capa de feed-forward?", respuesta: "EXPERTO" },
+            { pregunta: "Los modelos MoE se usan principalmente para modelos de lenguaje...?", respuesta: "GRANDES" },
+            { pregunta: "La principal ventaja de MoE es tener mucha...", respuesta: "CAPACIDAD" },
+            { pregunta: "Tanto el router como el experto tienen parámetros que se...", respuesta: "ENTRENAN" },
+            { pregunta: "¿La inferencia en MoE es más rápida o más lenta?", respuesta: "RAPIDA" },
+            { pregunta: "¿Un MoE y un modelo denso tienen la misma cantidad de parámetros totales?", respuesta: "DISTINTA" },
+            { pregunta: "¿Un MoE es un tipo de ensamble de modelos?", respuesta: "FALSO" },
+            { pregunta: "¿El término 'experto muerto' se refiere a un experto que no es...?", respuesta: "UTILIZADO" },
+            { pregunta: "¿La inspiración de MoE viene del cerebro humano?", respuesta: "VERDADERO" },
+            { pregunta: "Se necesita más memoria para entrenar un MoE que un modelo denso?", respuesta: "VERDADERO" },
+            { pregunta: "¿Qué nombre recibe el término que se añade para balancear a los expertos?", respuesta: "PERDIDA" },
+            { pregunta: "¿La arquitectura MoE es una técnica nueva?", respuesta: "FALSO" },
+            { pregunta: "¿La predicción de MoE es la suma de las predicciones de los expertos?", respuesta: "FALSO" },
+            { pregunta: "El router puede seleccionar más de un experto, ¿Verdadero o Falso?", respuesta: "VERDADERO" }
+        ];
+
+        let palabraSecreta;
+        let palabraAdivinada;
+        let intentosRestantes;
+        let letrasProbadas;
+        let puntuacion;
+        const intentosMaximos = 7;
+
+        const preguntaElemento = document.getElementById('pregunta');
+        const palabraOcultaElemento = document.getElementById('palabra-oculta');
+        const contenedorBotones = document.getElementById('contenedor-botones');
+        const vidasElemento = document.getElementById('vidas');
+        const mensajeElemento = document.getElementById('mensaje');
+        const reiniciarBoton = document.getElementById('reiniciar');
+        const progresoMonstruo = document.getElementById('progreso-monstruo');
+        const puntuacionElemento = document.getElementById('puntuacion');
+
+        const emojisMonstruo = ['😄', '😊', '🤔', '😨', '😱', '😫', '😡', '👹'];
+
+        function iniciarJuego() {
+            const juegoAleatorio = preguntasYRespuestas[Math.floor(Math.random() * preguntasYRespuestas.length)];
+            palabraSecreta = juegoAleatorio.respuesta.toUpperCase();
+            preguntaElemento.textContent = juegoAleatorio.pregunta;
+            palabraAdivinada = '_'.repeat(palabraSecreta.length);
+            intentosRestantes = intentosMaximos;
+            letrasProbadas = [];
+            puntuacion = 0;
+            
+            actualizarInterfaz();
+            crearBotonesTeclado();
+            mensajeElemento.textContent = '';
+            reiniciarBoton.style.display = 'none';
+        }
+
+        function actualizarInterfaz() {
+            palabraOcultaElemento.textContent = palabraAdivinada.split('').join(' ');
+            vidasElemento.textContent = `Vidas restantes: ${intentosRestantes}`;
+            puntuacionElemento.textContent = `Puntos: ${puntuacion}`;
+            
+            const indiceMonstruo = intentosMaximos - intentosRestantes;
+            progresoMonstruo.textContent = emojisMonstruo[indiceMonstruo];
+        }
+
+        function crearBotonesTeclado() {
+            contenedorBotones.innerHTML = '';
+            const alfabeto = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            for (const letra of alfabeto) {
+                const boton = document.createElement('button');
+                boton.textContent = letra;
+                boton.classList.add('boton-letra');
+                boton.addEventListener('click', () => manejarAdivinanza(letra));
+                contenedorBotones.appendChild(boton);
+            }
+        }
+
+        function manejarAdivinanza(letra) {
+            if (letrasProbadas.includes(letra) || intentosRestantes === 0) {
+                return;
+            }
+
+            letrasProbadas.push(letra);
+            const boton = Array.from(contenedorBotones.children).find(b => b.textContent === letra);
+            boton.disabled = true;
+
+            let acierto = false;
+            for (let i = 0; i < palabraSecreta.length; i++) {
+                if (palabraSecreta[i] === letra) {
+                    palabraAdivinada = palabraAdivinada.substring(0, i) + letra + palabraAdivinada.substring(i + 1);
+                    puntuacion++;
+                    acierto = true;
+                }
+            }
+            
+            if (!acierto) {
+                intentosRestantes--;
+            }
+            
+            actualizarInterfaz();
+
+            if (palabraAdivinada === palabraSecreta) {
+                ganarJuego();
+            } else if (intentosRestantes === 0) {
+                perderJuego();
+            }
+        }
+
+        function ganarJuego() {
+            mensajeElemento.textContent = `¡Felicidades, encontraste el tesoro! 🎉 Obtuviste ${puntuacion} puntos.`;
+            deshabilitarBotones();
+            reiniciarBoton.style.display = 'block';
+        }
+
+        function perderJuego() {
+            mensajeElemento.textContent = `¡Oh no! El monstruo te atrapó. La respuesta era: ${palabraSecreta}. Puntuación final: ${puntuacion}.`;
+            deshabilitarBotones();
+            reiniciarBoton.style.display = 'block';
+        }
+
+        function deshabilitarBotones() {
+            Array.from(contenedorBotones.children).forEach(boton => boton.disabled = true);
+        }
+
+        reiniciarBoton.addEventListener('click', iniciarJuego);
+
+        iniciarJuego();
+    </script>
+</body>
+</html>
